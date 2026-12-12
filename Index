@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MathSG Kids — Singapore Math Adventure</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka for playful numbers/headings & Inter for clean readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #fdf2f8 100%);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Smooth playful animations */
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+      50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .animate-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .animate-bounce-slow { animation: gentleBounce 2.2s ease-in-out infinite; }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+    .animate-glow { animation: pulseGlow 1.5s infinite; }
+
+    /* Tactile 3D button press feel for kids */
+    .btn-kid {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-kid:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    /* Crossed out item for CPA Subtraction */
+    .item-crossed {
+      position: relative;
+      opacity: 0.45;
+      filter: grayscale(40%);
+      transition: all 0.35s ease;
+    }
+    .item-crossed::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 8%;
+      width: 84%;
+      height: 5px;
+      background-color: #ef4444;
+      border-radius: 999px;
+      transform: translateY(-50%) rotate(-35deg);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    /* Counted highlight */
+    .item-counted {
+      transform: scale(1.18);
+      background-color: #fef08a !important;
+      border-color: #eab308 !important;
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
+    }
+
+    /* Confetti container */
+    #confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -15px;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+  <!-- Confetti Layer -->
+  <div id="confetti-layer"></div>
+
+  <!-- App Shell -->
+  <div id="app" class="min-h-screen flex flex-col max-w-5xl mx-auto px-3 sm:px-5 py-3 sm:py-4">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md rounded-3xl shadow-md border-2 border-sky-100 px-3 sm:px-5 py-2.5 sm:py-3 mb-4 flex flex-wrap items-center justify-between gap-2 sticky top-2 z-40">
+      <!-- Brand / Home Button -->
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group btn-kid focus:outline-none">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white text-2xl shadow-md group-hover:scale-105 transition">
+          🦁
+        </div>
+        <div>
+          <div class="font-display font-bold text-lg sm:text-xl text-indigo-700 leading-tight">MathSG Kids</div>
+          <div class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">Singapore Math • CPA</div>
+        </div>
+      </button>
+
+      <!-- Right Controls: Stars, Audio Mode, Parent Dashboard -->
+      <div class="flex items-center flex-wrap gap-1.5 sm:gap-2.5">
+        <!-- Stars Pill -->
+        <div class="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-200 px-3 py-1.5 rounded-2xl shadow-sm" title="Total Stars / Total Bintang">
+          <span class="text-lg">⭐</span>
+          <span id="header-stars" class="font-display font-bold text-amber-700 text-base sm:text-lg">0</span>
+        </div>
+
+        <!-- Audio Language Toggle -->
+        <div class="flex items-center bg-sky-50 border-2 border-sky-200 rounded-2xl p-0.5 text-xs sm:text-sm font-bold">
+          <button id="lang-btn-both" onclick="setLangMode('both')" class="px-2.5 py-1.5 rounded-xl transition">EN+ID</button>
+          <button id="lang-btn-en" onclick="setLangMode('en')" class="px-2.5 py-1.5 rounded-xl transition">EN</button>
+          <button id="lang-btn-id" onclick="setLangMode('id')" class="px-2.5 py-1.5 rounded-xl transition">ID</button>
+        </div>
+
+        <!-- Parent Dashboard Button -->
+        <button onclick="openDashboard()" class="btn-kid flex items-center gap-1.5 bg-violet-100 hover:bg-violet-200 text-violet-800 border-2 border-violet-200 px-3 py-1.5 rounded-2xl font-semibold text-xs sm:text-sm shadow-sm">
+          <span>👨‍👩‍👧</span>
+          <span class="hidden sm:inline">Parent / Orang Tua</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="main-view" class="flex-1 flex flex-col">
+      <!-- Views are rendered dynamically here by JS -->
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="mt-6 text-center text-xs text-slate-400 pb-2">
+      MathSG Kids • Concrete – Pictorial – Abstract (CPA) • Bilingual EN / ID
+    </footer>
+  </div>
+
+  <!-- Custom Modal (for Reset Confirmation - never uses alert/confirm) -->
+  <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-slate-100 animate-pop text-center">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="font-display text-xl font-bold text-slate-800">Reset All Progress?</h3>
+      <p class="text-sm text-slate-500 mt-1 mb-5">Hapus semua bintang dan riwayat belajar anak?</p>
+      <div class="flex gap-3 justify-center">
+        <button onclick="closeModal()" class="btn-kid flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+          Cancel<br><span class="text-xs font-normal">Batal</span>
+        </button>
+        <button onclick="confirmResetProgress()" class="btn-kid flex-1 py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 font-bold text-white shadow-md">
+          Yes, Reset<br><span class="text-xs font-normal">Ya, Hapus</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. BILINGUAL DICTIONARIES & CONFIGURATION
+       ========================================================================= */
+    const NUM_WORDS = {
+      0:  { en: "Zero",      id: "Nol" },
+      1:  { en: "One",       id: "Satu" },
+      2:  { en: "Two",       id: "Dua" },
+      3:  { en: "Three",     id: "Tiga" },
+      4:  { en: "Four",      id: "Empat" },
+      5:  { en: "Five",      id: "Lima" },
+      6:  { en: "Six",       id: "Enam" },
+      7:  { en: "Seven",     id: "Tujuh" },
+      8:  { en: "Eight",     id: "Delapan" },
+      9:  { en: "Nine",      id: "Sembilan" },
+      10: { en: "Ten",       id: "Sepuluh" },
+      11: { en: "Eleven",    id: "Sebelas" },
+      12: { en: "Twelve",    id: "Dua Belas" },
+      13: { en: "Thirteen",  id: "Tiga Belas" },
+      14: { en: "Fourteen",  id: "Empat Belas" },
+      15: { en: "Fifteen",   id: "Lima Belas" },
+      16: { en: "Sixteen",   id: "Enam Belas" },
+      17: { en: "Seventeen", id: "Tujuh Belas" },
+      18: { en: "Eighteen",  id: "Delapan Belas" },
+      19: { en: "Nineteen",  id: "Sembilan Belas" },
+      20: { en: "Twenty",    id: "Dua Puluh" }
+    };
+
+    const OBJECTS_POOL = [
+      { emoji: "🍎", en: "apples",     id: "apel",       color: "bg-rose-100 border-rose-300" },
+      { emoji: "🍌", en: "bananas",    id: "pisang",     color: "bg-amber-100 border-amber-300" },
+      { emoji: "🍓", en: "strawberries", id: "stroberi", color: "bg-pink-100 border-pink-300" },
+      { emoji: "🍊", en: "oranges",    id: "jeruk",      color: "bg-orange-100 border-orange-300" },
+      { emoji: "⭐", en: "stars",      id: "bintang",    color: "bg-yellow-100 border-yellow-300" },
+      { emoji: "🚗", en: "toy cars",   id: "mobilan",    color: "bg-sky-100 border-sky-300" },
+      { emoji: "🎈", en: "balloons",   id: "balon",      color: "bg-purple-100 border-purple-300" },
+      { emoji: "🧁", en: "cupcakes",   id: "kue mangkuk",color: "bg-fuchsia-100 border-fuchsia-300" },
+      { emoji: "🐟", en: "fish",       id: "ikan",       color: "bg-cyan-100 border-cyan-300" },
+      { emoji: "🦋", en: "butterflies",id: "kupu-kupu",  color: "bg-indigo-100 border-indigo-300" }
+    ];
+
+    const PRAISE_POOL = [
+      { en: "Awesome job!",     id: "Hebat sekali!" },
+      { en: "You did it!",      id: "Kamu berhasil!" },
+      { en: "Super smart!",     id: "Pintar sekali!" },
+      { en: "Brilliant!",       id: "Cerdas sekali!" },
+      { en: "Great counting!",  id: "Hitungan yang bagus!" }
+    ];
+
+    const RETRY_POOL = [
+      { en: "Almost! Let's count again.", id: "Hampir benar! Yuk hitung lagi." },
+      { en: "Nice try! Look closely.",    id: "Coba lagi ya! Perhatikan gambarnya." },
+      { en: "You can do it! Try once more.", id: "Kamu pasti bisa! Coba sekali lagi." }
+    ];
+
+    const MODULES = [
+      {
+        id: 'tenframe',
+        num: 1,
+        icon: '🔟',
+        en: 'Ten-Frame & Counting',
+        idName: 'Hitung & Bingkai Sepuluh',
+        badge: 'Concrete + Pictorial',
+        color: 'from-sky-400 to-blue-500',
+        bg: 'bg-sky-50 border-sky-200'
+      },
+      {
+        id: 'bonds',
+        num: 2,
+        icon: '🔗',
+        en: 'Number Bonds',
+        idName: 'Ikatan Bilangan',
+        badge: 'Part-Part-Whole',
+        color: 'from-emerald-400 to-teal-500',
+        bg: 'bg-emerald-50 border-emerald-200'
+      },
+      {
+        id: 'addition',
+        num: 3,
+        icon: '➕',
+        en: 'CPA Addition',
+        idName: 'Penjumlahan CPA',
+        badge: 'Make 10 Strategy',
+        color: 'from-amber-400 to-orange-500',
+        bg: 'bg-amber-50 border-amber-200'
+      },
+      {
+        id: 'subtraction',
+        num: 4,
+        icon: '➖',
+        en: 'CPA Subtraction',
+        idName: 'Pengurangan CPA',
+        badge: 'Cross-Out Visual',
+        color: 'from-rose-400 to-pink-500',
+        bg: 'bg-rose-50 border-rose-200'
+      },
+      {
+        id: 'compare',
+        num: 5,
+        icon: '⚖️',
+        en: 'Compare & Order',
+        idName: 'Bandingkan & Urutkan',
+        badge: 'More / Less / = > <',
+        color: 'from-violet-400 to-purple-500',
+        bg: 'bg-violet-50 border-violet-200'
+      },
+      {
+        id: 'barmodel',
+        num: 6,
+        icon: '📊',
+        en: 'Bar Model Stories',
+        idName: 'Cerita Model Batang',
+        badge: 'Singapore Bar Model',
+        color: 'from-cyan-400 to-sky-500',
+        bg: 'bg-cyan-50 border-cyan-200'
+      },
+      {
+        id: 'patterns',
+        num: 7,
+        icon: '🔷',
+        en: 'Patterns & Shapes',
+        idName: 'Pola, Bentuk & Logika',
+        badge: 'IQ & Geometry',
+        color: 'from-fuchsia-400 to-pink-500',
+        bg: 'bg-fuchsia-50 border-fuchsia-200'
+      },
+      {
+        id: 'minitest',
+        num: 8,
+        icon: '🏆',
+        en: 'Intl. School Mini-Test',
+        idName: 'Simulasi Tes SD Internasional',
+        badge: '10 Mixed Questions',
+        color: 'from-yellow-400 to-amber-500',
+        bg: 'bg-yellow-50 border-yellow-300'
+      }
+    ];
+
+    /* =========================================================================
+       2. STATE & LOCAL STORAGE PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = 'mathsg_kids_state_v1';
+
+    function getDefaultState() {
+      const stats = {};
+      MODULES.forEach(m => {
+        if (m.id !== 'minitest') {
+          stats[m.id] = { attempts: 0, correct: 0 };
+        }
+      });
+      return {
+        stars: 0,
+        streak: 0,
+        totalAnswered: 0,
+        difficulty: 2,      // 1: 1-10, 2: 1-20, 3: Test Ready
+        langMode: 'both',   // 'both' | 'en' | 'id'
+        speechRate: 0.9,    // 0.75 (slow) | 0.9 (normal)
+        timerEnabled: false,
+        stats
+      };
+    }
+
+    let appState = loadState();
+    let currentView = 'home'; // 'home' | 'module' | 'dashboard'
+    let activeModuleId = null;
+    let currentQuestion = null;
+    let questionLocked = false;
+    let hintRevealed = false;
+    let countedIndices = new Set();
+
+    // Mini-test session state
+    let testSession = null;
+    let testTimerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed, stats: { ...getDefaultState().stats, ...(parsed.stats || {}) } };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+      updateHeaderUI();
+    }
+
+    /* =========================================================================
+       3. AUDIO ENGINE (WEB AUDIO API SFX + WEB SPEECH API BILINGUAL)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', vol = 0.12, delay = 0) {
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playTapSfx() {
+      playTone(520, 0.08, 'triangle', 0.1);
+    }
+
+    function playCorrectSfx() {
+      playTone(523.25, 0.14, 'sine', 0.14, 0);     // C5
+      playTone(659.25, 0.14, 'sine', 0.14, 0.09);  // E5
+      playTone(783.99, 0.22, 'sine', 0.16, 0.18);  // G5
+      playTone(1046.5, 0.30, 'triangle', 0.14, 0.28); // C6
+    }
+
+    function playWrongSfx() {
+      playTone(280, 0.16, 'sine', 0.12, 0);
+      playTone(220, 0.24, 'sine', 0.12, 0.12);
+    }
+
+    function playFanfareSfx() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      const times = [0, 0.12, 0.24, 0.38, 0.56, 0.70];
+      notes.forEach((n, i) => playTone(n, 0.22, 'triangle', 0.15, times[i]));
+    }
+
+    function speakBilingual(enText, idText) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const rate = appState.speechRate || 0.9;
+
+        const speakOne = (text, lang) => {
+          if (!text) return;
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = lang;
+          u.rate = rate;
+          u.pitch = 1.08;
+          window.speechSynthesis.speak(u);
+        };
+
+        if (appState.langMode === 'both') {
+          speakOne(enText, 'en-US');
+          speakOne(idText, 'id-ID');
+        } else if (appState.langMode === 'en') {
+          speakOne(enText, 'en-US');
+        } else {
+          speakOne(idText, 'id-ID');
+        }
+      } catch (e) {}
+    }
+
+    function speakNumber(n) {
+      const w = NUM_WORDS[n];
+      if (!w) return;
+      speakBilingual(w.en, w.id);
+    }
+
+    /* =========================================================================
+       4. CONFETTI CELEBRATION
+       ========================================================================= */
+    function launchConfetti(count = 32) {
+      const layer = document.getElementById('confetti-layer');
+      const colors = ['#facc15', '#38bdf8', '#f472b6', '#4ade80', '#a78bfa', '#fb923c'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (1.4 + Math.random() * 1.4) + 's';
+        el.style.animationDelay = (Math.random() * 0.25) + 's';
+        el.style.width = (8 + Math.random() * 8) + 'px';
+        el.style.height = (8 + Math.random() * 8) + 'px';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+    }
+
+    /* =========================================================================
+       5. HELPERS & SVG GENERATORS
+       ========================================================================= */
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = (arr) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    function makeNumericChoices(correct, minVal = 0, maxVal = 20) {
+      const set = new Set([correct]);
+      let guard = 0;
+      while (set.size < 4 && guard < 50) {
+        guard++;
+        const offset = pick([-3, -2, -1, 1, 2, 3, 4]);
+        const cand = correct + offset;
+        if (cand >= minVal && cand <= maxVal) set.add(cand);
+      }
+      while (set.size < 4) {
+        set.add(randInt(minVal, maxVal));
+      }
+      return shuffle([...set]);
+    }
+
+    // Crisp inline SVG 2D Shapes
+    const SHAPES_DATA = [
+      {
+        id: 'circle', en: 'Circle', idName: 'Lingkaran', sides: 0, color: '#38bdf8',
+        svg: (c = '#38bdf8', s = 72) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="${c}" stroke="#1e293b" stroke-width="5"/></svg>`
+      },
+      {
+        id: 'triangle', en: 'Triangle', idName: 'Segitiga', sides: 3, color: '#fb7185',
+        svg: (c = '#fb7185', s = 72) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><polygon points="50,12 90,86 10,86" fill="${c}" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: 'square', en: 'Square', idName: 'Persegi', sides: 4, color: '#4ade80',
+        svg: (c = '#4ade80', s = 72) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><rect x="16" y="16" width="68" height="68" rx="8" fill="${c}" stroke="#1e293b" stroke-width="5"/></svg>`
+      },
+      {
+        id: 'rectangle', en: 'Rectangle', idName: 'Persegi Panjang', sides: 4, color: '#fbbf24',
+        svg: (c = '#fbbf24', s = 72) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><rect x="8" y="26" width="84" height="48" rx="8" fill="${c}" stroke="#1e293b" stroke-width="5"/></svg>`
+      },
+      {
+        id: 'star', en: 'Star', idName: 'Bintang', sides: 10, color: '#facc15',
+        svg: (c = '#facc15', s = 72) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><polygon points="50,8 62,36 92,38 69,58 76,88 50,72 24,88 31,58 8,38 38,36" fill="${c}" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: 'hexagon', en: 'Hexagon', idName: 'Segi Enam', sides: 6, color: '#a78bfa',
+        svg: (c = '#a78bfa', s = 72) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><polygon points="50,8 88,29 88,71 50,92 12,71 12,29" fill="${c}" stroke="#1e293b" stroke-width="5" stroke-linejoin="round"/></svg>`
+      }
+    ];
+
+    // Render a Ten-Frame (10 cells: 2 rows x 5 cols)
+    function renderTenFrameHTML(count, emoji, interactive = false, startIndex = 0, builtSet = null) {
+      let cells = '';
+      for (let i = 0; i < 10; i++) {
+        const globalIdx = startIndex + i;
+        if (interactive) {
+          const isFilled = builtSet && builtSet.has(globalIdx);
+          cells += `
+            <button onclick="toggleBuildCell(${globalIdx})"
+              class="btn-kid w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 flex items-center justify-center text-2xl sm:text-3xl transition
+              ${isFilled ? 'bg-sky-100 border-sky-400 shadow-inner' : 'bg-white border-slate-300 hover:bg-sky-50'}">
+              ${isFilled ? `<span class="animate-pop">${emoji}</span>` : ''}
+            </button>`;
+        } else {
+          const hasItem = i < count;
+          const isCounted = countedIndices.has(globalIdx);
+          cells += hasItem
+            ? `<button onclick="tapCountObject(${globalIdx})" id="cnt-obj-${globalIdx}"
+                 class="btn-kid w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 flex items-center justify-center text-2xl sm:text-3xl transition
+                 ${isCounted ? 'item-counted' : 'bg-white border-sky-200 hover:bg-sky-50'}">
+                 ${emoji}
+               </button>`
+            : `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60"></div>`;
+        }
+      }
+      return `
+        <div class="inline-grid grid-cols-5 gap-1.5 sm:gap-2 p-2.5 bg-sky-50/80 border-2 border-sky-300 rounded-2xl shadow-sm">
+          ${cells}
+        </div>`;
+    }
+
+    /* =========================================================================
+       6. PROCEDURAL QUESTION GENERATORS FOR ALL 7 SKILL MODULES
+       ========================================================================= */
+    function getMaxNum() {
+      if (appState.difficulty === 1) return 10;
+      return 20;
+    }
+
+    function generateQuestion(modId) {
+      switch (modId) {
+        case 'tenframe':    return genTenFrameQ();
+        case 'bonds':       return genNumberBondQ();
+        case 'addition':    return genAdditionQ();
+        case 'subtraction': return genSubtractionQ();
+        case 'compare':     return genCompareQ();
+        case 'barmodel':    return genBarModelQ();
+        case 'patterns':    return genPatternShapeQ();
+        default:            return genTenFrameQ();
+      }
+    }
+
+    // MODULE 1: Ten-Frame & Counting (1–20)
+    function genTenFrameQ() {
+      const maxN = getMaxNum();
+      const minN = appState.difficulty === 1 ? 1 : (Math.random() < 0.65 ? 11 : 4);
+      const target = randInt(minN, maxN);
+      const obj = pick(OBJECTS_POOL);
+      const mode = Math.random() < 0.45 ? 'build' : 'count';
+
+      if (mode === 'build') {
+        return {
+          moduleId: 'tenframe',
+          subtype: 'build',
+          target,
+          obj,
+          builtSet: new Set(),
+          promptEn: `Tap the Ten-Frame to make ${target} (${NUM_WORDS[target].en})!`,
+          promptId: `Ketuk Bingkai Sepuluh untuk membuat ${target} (${NUM_WORDS[target].id})!`,
+          hintEn: target > 10
+            ? `Fill 1 full Ten-Frame (10) and add ${target - 10} more!`
+            : `Tap ${target} boxes one by one while counting!`,
+          hintId: target > 10
+            ? `Penuhi 1 Bingkai Sepuluh (10) lalu tambah ${target - 10} lagi!`
+            : `Ketuk ${target} kotak satu per satu sambil berhitung!`
+        };
+      }
+
+      const choices = makeNumericChoices(target, 1, maxN);
+      return {
+        moduleId: 'tenframe',
+        subtype: 'count',
+        target,
+        obj,
+        choices,
+        answer: target,
+        promptEn: `How many ${obj.en} are there? Tap each one to count!`,
+        promptId: `Ada berapa ${obj.id}? Ketuk satu per satu untuk menghitung!`,
+        hintEn: target > 10
+          ? `1 full Ten-Frame is 10. Count on: 10 + ${target - 10} = ?`
+          : `Count each ${obj.en} carefully from left to right.`,
+        hintId: target > 10
+          ? `1 Bingkai penuh = 10. Lanjut hitung: 10 + ${target - 10} = ?`
+          : `Hitung setiap ${obj.id} perlahan dari kiri ke kanan.`
+      };
+    }
+
+    // MODULE 2: Number Bonds (Part-Part-Whole)
+    function genNumberBondQ() {
+      const maxWhole = appState.difficulty === 1 ? 10 : (appState.difficulty === 2 ? 15 : 20);
+      const whole = randInt(4, maxWhole);
+      const partA = randInt(1, whole - 1);
+      const partB = whole - partA;
+      const missing = pick(['whole', 'partB', 'partA']);
+      const answer = missing === 'whole' ? whole : (missing === 'partB' ? partB : partA);
+
+      return {
+        moduleId: 'bonds',
+        whole,
+        partA,
+        partB,
+        missing,
+        answer,
+        choices: makeNumericChoices(answer, 1, maxWhole),
+        promptEn: missing === 'whole'
+          ? `What is the WHOLE number? (${partA} and ${partB} make ...)`
+          : `Find the missing PART! (${whole} is ${missing === 'partB' ? partA : partB} and ...)`,
+        promptId: missing === 'whole'
+          ? `Berapa jumlah KESELURUHAN? (${partA} dan ${partB} menjadi ...)`
+          : `Cari BAGIAN yang hilang! (${whole} terdiri dari ${missing === 'partB' ? partA : partB} dan ...)`,
+        hintEn: `Count the dots inside the circles! Part + Part = Whole.`,
+        hintId: `Hitung titik di dalam lingkaran! Bagian + Bagian = Keseluruhan.`
+      };
+    }
+
+    // MODULE 3: CPA Addition
+    function genAdditionQ() {
+      let a, b;
+      if (appState.difficulty === 1) {
+        a = randInt(1, 5);
+        b = randInt(1, 10 - a);
+      } else {
+        a = randInt(4, 10);
+        b = randInt(3, Math.min(10, 20 - a));
+      }
+      const sum = a + b;
+      const obj = pick(OBJECTS_POOL);
+      return {
+        moduleId: 'addition',
+        a, b, sum, obj,
+        answer: sum,
+        choices: makeNumericChoices(sum, 2, 20),
+        promptEn: `Add them together: ${a} + ${b} = ?`,
+        promptId: `Jumlahkan semuanya: ${a} + ${b} = ?`,
+        hintEn: sum > 10
+          ? `Make 10 first! ${a} needs ${10 - a} to make 10, plus ${b - (10 - a)} left over.`
+          : `Tap all the ${obj.en} to count them all together!`,
+        hintId: sum > 10
+          ? `Buat 10 dulu! ${a} butuh ${10 - a} agar jadi 10, lalu tambah sisanya ${b - (10 - a)}.`
+          : `Ketuk semua ${obj.id} untuk menghitung jumlah keseluruhannya!`
+      };
+    }
+
+    // MODULE 4: CPA Subtraction
+    function genSubtractionQ() {
+      const maxN = appState.difficulty === 1 ? 10 : 18;
+      const total = randInt(appState.difficulty === 1 ? 4 : 8, maxN);
+      const takeAway = randInt(1, total - 1);
+      const left = total - takeAway;
+      const obj = pick(OBJECTS_POOL);
+
+      return {
+        moduleId: 'subtraction',
+        total, takeAway, left, obj,
+        answer: left,
+        choices: makeNumericChoices(left, 0, maxN),
+        promptEn: `${total} take away ${takeAway}. How many are left?`,
+        promptId: `${total} dikurangi ${takeAway}. Berapa sisanya?`,
+        hintEn: `Count only the ${obj.en} that are NOT crossed out!`,
+        hintId: `Hitung hanya ${obj.id} yang TIDAK dicoret!`
+      };
+    }
+
+    // MODULE 5: Compare & Order
+    function genCompareQ() {
+      const maxN = appState.difficulty === 1 ? 10 : 15;
+      const objA = pick(OBJECTS_POOL);
+      const objB = pick(OBJECTS_POOL.filter(o => o.emoji !== objA.emoji));
+      const mode = Math.random() < 0.5 ? 'moreless' : 'symbol';
+
+      if (mode === 'moreless') {
+        let a = randInt(2, maxN);
+        let b = randInt(2, maxN);
+        while (a === b) b = randInt(2, maxN);
+        const askMore = Math.random() < 0.5;
+        const answer = askMore ? (a > b ? 'A' : 'B') : (a < b ? 'A' : 'B');
+        return {
+          moduleId: 'compare',
+          subtype: 'moreless',
+          a, b, objA, objB, askMore, answer,
+          promptEn: askMore ? `Which group has MORE?` : `Which group has LESS?`,
+          promptId: askMore ? `Kelompok mana yang LEBIH BANYAK?` : `Kelompok mana yang LEBIH SEDIKIT?`,
+          hintEn: `Left has ${a} ${objA.en}. Right has ${b} ${objB.en}.`,
+          hintId: `Kiri ada ${a} ${objA.id}. Kanan ada ${b} ${objB.id}.`
+        };
+      } else {
+        const a = randInt(1, maxN);
+        const b = Math.random() < 0.25 ? a : randInt(1, maxN);
+        const answer = a > b ? '>' : (a < b ? '<' : '=');
+        return {
+          moduleId: 'compare',
+          subtype: 'symbol',
+          a, b, objA, objB, answer,
+          promptEn: `Compare ${a} and ${b}. Choose >, <, or =`,
+          promptId: `Bandingkan ${a} dan ${b}. Pilih >, <, atau =`,
+          hintEn: `The alligator mouth ( > or < ) always opens to the BIGGER number!`,
+          hintId: `Mulut buaya ( > atau < ) selalu terbuka ke angka yang LEBIH BESAR!`
+        };
+      }
+    }
+
+    // MODULE 6: Bar Model Stories
+    function genBarModelQ() {
+      const names = [
+        { a: 'Mia', b: 'Leo' },
+        { a: 'Hana', b: 'Budi' },
+        { a: 'Sara', b: 'Kai' }
+      ];
+      const pair = pick(names);
+      const obj = pick(OBJECTS_POOL);
+      const maxPart = appState.difficulty === 1 ? 5 : 10;
+      const p1 = randInt(2, maxPart);
+      const p2 = randInt(2, maxPart);
+      const total = p1 + p2;
+      const askTotal = Math.random() < 0.6;
+
+      if (askTotal) {
+        return {
+          moduleId: 'barmodel',
+          subtype: 'total',
+          p1, p2, total, obj, pair,
+          answer: total,
+          choices: makeNumericChoices(total, 3, 20),
+          promptEn: `${pair.a} has ${p1} ${obj.en}. ${pair.b} has ${p2} ${obj.en}. How many altogether?`,
+          promptId: `${pair.a} punya ${p1} ${obj.id}. ${pair.b} punya ${p2} ${obj.id}. Berapa semuanya?`,
+          hintEn: `Join both bars together: ${p1} + ${p2} = ?`,
+          hintId: `Gabungkan kedua batang: ${p1} + ${p2} = ?`
+        };
+      } else {
+        return {
+          moduleId: 'barmodel',
+          subtype: 'part',
+          p1, p2, total, obj, pair,
+          answer: p2,
+          choices: makeNumericChoices(p2, 1, 15),
+          promptEn: `There are ${total} ${obj.en} in total. ${pair.a} has ${p1}. How many does ${pair.b} have?`,
+          promptId: `Ada ${total} ${obj.id} semuanya. ${pair.a} punya ${p1}. Berapa punya ${pair.b}?`,
+          hintEn: `Total bar is ${total}. Take away ${p1} to find the missing bar!`,
+          hintId: `Total batang ${total}. Kurangi ${p1} untuk mencari batang yang hilang!`
+        };
+      }
+    }
+
+    // MODULE 7: Patterns, Shapes & Logic
+    function genPatternShapeQ() {
+      const mode = pick(['pattern', 'shapeName', 'shapeSides']);
+
+      if (mode === 'pattern') {
+        const pool = shuffle(['🔴', '🔵', '🟡', '🟢', '🟣', '⭐', '🔺', '🟦']);
+        const A = pool[0], B = pool[1], C = pool[2];
+        const pType = pick(['ABAB', 'AABB', 'ABC']);
+        let seq, answer;
+        if (pType === 'ABAB') {
+          seq = [A, B, A, B, A]; answer = B;
+        } else if (pType === 'AABB') {
+          seq = [A, A, B, B, A]; answer = A;
+        } else {
+          seq = [A, B, C, A, B]; answer = C;
+        }
+        const choices = shuffle([answer, ...pool.filter(x => x !== answer).slice(0, 3)]);
+        return {
+          moduleId: 'patterns',
+          subtype: 'pattern',
+          seq, answer, choices,
+          promptEn: `What comes NEXT in the pattern?`,
+          promptId: `Apa gambar SELANJUTNYA dalam pola ini?`,
+          hintEn: `Say the pattern out loud in rhythm to hear what repeats!`,
+          hintId: `Ucapkan polanya dengan keras agar terdengar bagian yang berulang!`
+        };
+      }
+
+      if (mode === 'shapeName') {
+        const target = pick(SHAPES_DATA);
+        const others = shuffle(SHAPES_DATA.filter(s => s.id !== target.id)).slice(0, 3);
+        const choices = shuffle([target, ...others]);
+        return {
+          moduleId: 'patterns',
+          subtype: 'shapeName',
+          target,
+          answer: target.id,
+          choices,
+          promptEn: `What shape is this?`,
+          promptId: `Bentuk apakah ini?`,
+          hintEn: target.sides === 0
+            ? `It is round and has no straight sides!`
+            : `Count its straight sides: it has ${target.sides} sides!`,
+          hintId: target.sides === 0
+            ? `Bentuknya bulat dan tidak punya sisi lurus!`
+            : `Hitung sisi lurusnya: ada ${target.sides} sisi!`
+        };
+      }
+
+      // shapeSides
+      const validShapes = SHAPES_DATA.filter(s => ['triangle', 'square', 'rectangle', 'hexagon', 'circle'].includes(s.id));
+      const target = pick(validShapes);
+      return {
+        moduleId: 'patterns',
+        subtype: 'shapeSides',
+        target,
+        answer: target.sides,
+        choices: shuffle([0, 3, 4, 6]),
+        promptEn: `How many straight sides does a ${target.en} have?`,
+        promptId: `Berapa banyak sisi lurus pada ${target.idName}?`,
+        hintEn: `Trace around the edges of the ${target.en} with your finger!`,
+        hintId: `Telusuri tepi ${target.idName} dengan jarimu sambil menghitung!`
+      };
+    }
+
+    /* =========================================================================
+       7. NAVIGATION & VIEW RENDERERS
+       ========================================================================= */
+    function updateHeaderUI() {
+      document.getElementById('header-stars').textContent = appState.stars;
+      ['both', 'en', 'id'].forEach(m => {
+        const btn = document.getElementById(`lang-btn-${m}`);
+        if (!btn) return;
+        if (appState.langMode === m) {
+          btn.className = 'px-2.5 py-1.5 rounded-xl bg-sky-500 text-white shadow-sm transition';
+        } else {
+          btn.className = 'px-2.5 py-1.5 rounded-xl text-sky-700 hover:bg-sky-100 transition';
+        }
+      });
+    }
+
+    function setLangMode(mode) {
+      playTapSfx();
+      appState.langMode = mode;
+      saveState();
+      if (currentView === 'module' && currentQuestion) {
+        speakBilingual(currentQuestion.promptEn, currentQuestion.promptId);
+      }
+    }
+
+    function setDifficulty(level) {
+      playTapSfx();
+      appState.difficulty = level;
+      saveState();
+      if (currentView === 'home') renderHome();
+      if (currentView === 'dashboard') renderDashboard();
+    }
+
+    function goHome() {
+      playTapSfx();
+      clearTestTimer();
+      testSession = null;
+      currentView = 'home';
+      activeModuleId = null;
+      renderHome();
+    }
+
+    function openDashboard() {
+      playTapSfx();
+      clearTestTimer();
+      currentView = 'dashboard';
+      renderDashboard();
+    }
+
+    function startModule(modId) {
+      playTapSfx();
+      clearTestTimer();
+      currentView = 'module';
+      activeModuleId = modId;
+
+      if (modId === 'minitest') {
+        const skillIds = ['tenframe', 'bonds', 'addition', 'subtraction', 'compare', 'barmodel', 'patterns'];
+        const qList = [];
+        for (let i = 0; i < 10; i++) {
+          qList.push(skillIds[i % skillIds.length]);
+        }
+        testSession = {
+          queue: shuffle(qList),
+          index: 0,
+          score: 0,
+          secondsLeft: 300, // 5 minutes gentle timer
+          breakdown: {}
+        };
+        if (appState.timerEnabled) {
+          startTestTimer();
+        }
+        loadNextQuestion();
+      } else {
+        testSession = null;
+        loadNextQuestion();
+      }
+    }
+
+    function startTestTimer() {
+      clearTestTimer();
+      testTimerInterval = setInterval(() => {
+        if (!testSession) return clearTestTimer();
+        testSession.secondsLeft--;
+        const el = document.getElementById('test-timer-display');
+        if (el) {
+          const m = Math.floor(Math.max(0, testSession.secondsLeft) / 60);
+          const s = Math.max(0, testSession.secondsLeft) % 60;
+          el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+        }
+        if (testSession.secondsLeft <= 0) {
+          clearTestTimer();
+          renderTestSummary();
+        }
+      }, 1000);
+    }
+
+    function clearTestTimer() {
+      if (testTimerInterval) {
+        clearInterval(testTimerInterval);
+        testTimerInterval = null;
+      }
+    }
+
+    /* =========================================================================
+       8. HOME HUB VIEW
+       ========================================================================= */
+    function renderHome() {
+      const main = document.getElementById('main-view');
+      const diffLabels = [
+        { lv: 1, en: 'Level 1: 1–10', id: 'Pemula (1–10)' },
+        { lv: 2, en: 'Level 2: 1–20', id: 'Menengah (1–20)' },
+        { lv: 3, en: 'Level 3: Test Ready', id: 'Siap Tes SD' }
+      ];
+
+      let cardsHTML = MODULES.map(m => {
+        const st = appState.stats[m.id];
+        const acc = st && st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : null;
+        const starsEarned = acc === null ? 0 : (acc >= 85 ? 3 : acc >= 60 ? 2 : 1);
+        const starIcons = m.id === 'minitest'
+          ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900">10 Qs</span>`
+          : `<div class="text-sm tracking-tight">${'⭐'.repeat(starsEarned)}${'☆'.repeat(3 - starsEarned)}</div>`;
+
+        return `
+          <button onclick="startModule('${m.id}')"
+            class="btn-kid text-left rounded-3xl p-4 sm:p-5 border-2 ${m.bg} shadow-sm hover:shadow-md flex flex-col justify-between gap-3 transition group">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${m.color} flex items-center justify-center text-3xl shadow-sm group-hover:scale-105 transition">
+                ${m.icon}
+              </div>
+              ${starIcons}
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">${m.badge}</div>
+              <h3 class="font-display font-bold text-lg text-slate-800 leading-snug">${m.en}</h3>
+              <p class="text-xs sm:text-sm font-medium text-slate-500">${m.idName}</p>
+            </div>
+          </button>`;
+      }).join('');
+
+      main.innerHTML = `
+        <section class="animate-pop">
+          <!-- Hero Banner -->
+          <div class="bg-gradient-to-r from-indigo-500 via-sky-500 to-teal-400 rounded-3xl p-5 sm:p-6 text-white shadow-lg mb-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+              <h1 class="font-display text-2xl sm:text-3xl font-bold">Let's Play Singapore Math! 🚀</h1>
+              <p class="text-sky-100 text-sm sm:text-base mt-1">Ayo belajar Matematika Singapura bersama! Pilih level & permainan di bawah.</p>
+            </div>
+            <!-- Difficulty Selector -->
+            <div class="flex flex-wrap justify-center gap-1.5 bg-white/20 backdrop-blur-sm p-1.5 rounded-2xl">
+              ${diffLabels.map(d => `
+                <button onclick="setDifficulty(${d.lv})"
+                  class="btn-kid px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition
+                  ${appState.difficulty === d.lv ? 'bg-white text-indigo-700 shadow' : 'text-white hover:bg-white/20'}">
+                  <div>${d.en}</div>
+                  <div class="text-[10px] font-normal opacity-80">${d.id}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 8 Module Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            ${cardsHTML}
+          </div>
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       9. MODULE PRACTICE & MINI-TEST ENGINE
+       ========================================================================= */
+    function loadNextQuestion() {
+      questionLocked = false;
+      hintRevealed = false;
+      countedIndices = new Set();
+
+      if (testSession) {
+        if (testSession.index >= testSession.queue.length) {
+          clearTestTimer();
+          renderTestSummary();
+          return;
+        }
+        const nextSkill = testSession.queue[testSession.index];
+        currentQuestion = generateQuestion(nextSkill);
+      } else {
+        currentQuestion = generateQuestion(activeModuleId);
+      }
+
+      renderQuestionView();
+      setTimeout(() => {
+        if (currentQuestion) {
+          speakBilingual(currentQuestion.promptEn, currentQuestion.promptId);
+        }
+      }, 220);
+    }
+
+    function renderQuestionView() {
+      const main = document.getElementById('main-view');
+      const q = currentQuestion;
+      const modInfo = MODULES.find(m => m.id === (testSession ? 'minitest' : activeModuleId));
+
+      // Header bar inside module
+      const testProgressHTML = testSession ? `
+        <div class="flex items-center gap-3">
+          <span class="font-display font-bold text-sm sm:text-base text-amber-700 bg-amber-100 px-3 py-1 rounded-full">
+            Q ${testSession.index + 1} / ${testSession.queue.length}
+          </span>
+          ${appState.timerEnabled ? `
+            <span id="test-timer-display" class="font-display font-bold text-sm text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full">
+              ${Math.floor(testSession.secondsLeft / 60)}:${(testSession.secondsLeft % 60).toString().padStart(2, '0')}
+            </span>` : ''}
+        </div>
+      ` : `
+        <div class="flex items-center gap-2">
+          <span class="text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+            🔥 Streak: ${appState.streak}
+          </span>
+        </div>
+      `;
+
+      main.innerHTML = `
+        <section class="flex-1 flex flex-col animate-pop">
+          <!-- Sub-header -->
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <button onclick="goHome()" class="btn-kid flex items-center gap-1.5 bg-white hover:bg-slate-50 border-2 border-slate-200 px-3.5 py-2 rounded-2xl font-bold text-sm text-slate-700 shadow-sm">
+              <span>⬅️</span>
+              <span>Back / Kembali</span>
+            </button>
+            <div class="hidden sm:flex items-center gap-2 font-display font-bold text-slate-700">
+              <span class="text-xl">${modInfo.icon}</span>
+              <span>${modInfo.en}</span>
+            </div>
+            ${testProgressHTML}
+          </div>
+
+          <!-- Question Card -->
+          <div class="bg-white rounded-3xl shadow-lg border-2 border-sky-100 p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+            <!-- Prompt + Audio Replay + Hint -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex-1">
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-snug">${q.promptEn}</h2>
+                <p class="text-sm sm:text-base font-medium text-slate-500 mt-0.5">${q.promptId}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="replayPrompt()" title="Listen / Dengar"
+                  class="btn-kid w-12 h-12 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 flex items-center justify-center text-2xl shadow-sm">
+                  🔊
+                </button>
+                <button onclick="showHint()" title="Hint / Bantuan"
+                  class="btn-kid h-12 px-3.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 flex items-center gap-1.5 font-bold text-amber-800 text-sm shadow-sm">
+                  <span>💡</span>
+                  <span class="hidden sm:inline">Hint</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Hint Banner (hidden until tapped) -->
+            <div id="hint-box" class="hidden bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-3 text-sm text-amber-900 animate-pop">
+              <div class="font-bold">💡 ${q.hintEn}</div>
+              <div class="text-amber-700 text-xs sm:text-sm">${q.hintId}</div>
+            </div>
+
+            <!-- Visual CPA Stage -->
+            <div id="cpa-stage" class="my-1 flex flex-col items-center justify-center min-h-[170px] sm:min-h-[210px] bg-slate-50/70 rounded-3xl border-2 border-slate-100 p-3 sm:p-5">
+              ${buildVisualStageHTML(q)}
+            </div>
+
+            <!-- Feedback Banner -->
+            <div id="feedback-box" class="hidden rounded-2xl px-4 py-3 text-center font-display font-bold text-lg animate-pop"></div>
+
+            <!-- Answer Controls -->
+            <div id="answer-area">
+              ${buildAnswerAreaHTML(q)}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function replayPrompt() {
+      playTapSfx();
+      if (currentQuestion) {
+        speakBilingual(currentQuestion.promptEn, currentQuestion.promptId);
+      }
+    }
+
+    function showHint() {
+      playTapSfx();
+      hintRevealed = true;
+      const box = document.getElementById('hint-box');
+      if (box) box.classList.remove('hidden');
+      const hintVisual = document.getElementById('cpa-hint-visual');
+      if (hintVisual) hintVisual.classList.remove('hidden');
+      if (currentQuestion) {
+        speakBilingual(currentQuestion.hintEn, currentQuestion.hintId);
+      }
+    }
+
+    /* =========================================================================
+       10. VISUAL CPA STAGE RENDERERS PER MODULE
+       ========================================================================= */
+    function buildVisualStageHTML(q) {
+      // 1. TEN-FRAME & COUNTING
+      if (q.moduleId === 'tenframe') {
+        const needTwo = q.target > 10 || appState.difficulty >= 2;
+        if (q.subtype === 'build') {
+          return `
+            <div class="flex flex-col items-center gap-3">
+              <div class="text-center mb-1">
+                <span class="font-display text-4xl sm:text-5xl font-bold text-indigo-600">${q.target}</span>
+                <span class="ml-2 text-sm sm:text-base font-bold text-slate-500">${NUM_WORDS[q.target].en} / ${NUM_WORDS[q.target].id}</span>
+              </div>
+              <div class="flex flex-wrap justify-center gap-3">
+                ${renderTenFrameHTML(10, q.obj.emoji, true, 0, q.builtSet)}
+                ${needTwo ? renderTenFrameHTML(10, q.obj.emoji, true, 10, q.builtSet) : ''}
+              </div>
+              <div class="text-sm font-bold text-sky-700 bg-sky-100 px-4 py-1.5 rounded-full">
+                Current / Sekarang: <span id="build-count">${q.builtSet.size}</span>
+              </div>
+            </div>`;
+        } else {
+          const firstCount = Math.min(10, q.target);
+          const secondCount = Math.max(0, q.target - 10);
+          return `
+            <div class="flex flex-wrap justify-center gap-3">
+              ${renderTenFrameHTML(firstCount, q.obj.emoji, false, 0)}
+              ${q.target > 10 ? renderTenFrameHTML(secondCount, q.obj.emoji, false, 10) : ''}
+            </div>
+            <div class="mt-2 text-xs text-slate-400 font-medium">👆 Tap objects to count aloud / Ketuk benda untuk menghitung</div>`;
+        }
+      }
+
+      // 2. NUMBER BONDS (Authentic Singapore Math Part-Part-Whole SVG)
+      if (q.moduleId === 'bonds') {
+        const renderDots = (n) => {
+          if (n > 12) return '';
+          let dots = '';
+          for (let i = 0; i < n; i++) {
+            dots += `<span class="inline-block w-2.5 h-2.5 rounded-full bg-indigo-400 m-0.5"></span>`;
+          }
+          return `<div class="flex flex-wrap justify-center max-w-[68px] mt-1">${dots}</div>`;
+        };
+
+        const wholeTxt = q.missing === 'whole' ? '?' : q.whole;
+        const partATxt = q.missing === 'partA' ? '?' : q.partA;
+        const partBTxt = q.missing === 'partB' ? '?' : q.partB;
+
+        return `
+          <div class="relative w-full max-w-xs h-52 flex flex-col items-center justify-between">
+            <!-- Connecting Lines SVG -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 300 200">
+              <line x1="150" y1="55" x2="75" y2="145" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+              <line x1="150" y1="55" x2="225" y2="145" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+            <!-- Whole Circle -->
+            <div class="relative z-10 w-24 h-24 rounded-full border-4 ${q.missing === 'whole' ? 'border-amber-400 bg-amber-50 animate-glow' : 'border-indigo-400 bg-indigo-50'} flex flex-col items-center justify-center shadow-md">
+              <span class="font-display text-3xl font-bold ${q.missing === 'whole' ? 'text-amber-600' : 'text-indigo-800'}">${wholeTxt}</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase">Whole</span>
+            </div>
+            <!-- Two Part Circles -->
+            <div class="relative z-10 w-full flex justify-between px-4">
+              <div class="w-24 h-24 rounded-full border-4 ${q.missing === 'partA' ? 'border-amber-400 bg-amber-50 animate-glow' : 'border-emerald-400 bg-emerald-50'} flex flex-col items-center justify-center shadow-md">
+                <span class="font-display text-3xl font-bold ${q.missing === 'partA' ? 'text-amber-600' : 'text-emerald-800'}">${partATxt}</span>
+                <div id="cpa-hint-visual" class="${q.missing === 'partA' ? 'hidden' : ''}">${q.missing !== 'partA' ? renderDots(q.partA) : ''}</div>
+              </div>
+              <div class="w-24 h-24 rounded-full border-4 ${q.missing === 'partB' ? 'border-amber-400 bg-amber-50 animate-glow' : 'border-teal-400 bg-teal-50'} flex flex-col items-center justify-center shadow-md">
+                <span class="font-display text-3xl font-bold ${q.missing === 'partB' ? 'text-amber-600' : 'text-teal-800'}">${partBTxt}</span>
+                <div>${q.missing !== 'partB' ? renderDots(q.partB) : ''}</div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // 3. CPA ADDITION
+      if (q.moduleId === 'addition') {
+        let groupA = '', groupB = '';
+        for (let i = 0; i < q.a; i++) {
+          groupA += `<button onclick="tapCountObject(${i})" id="cnt-obj-${i}" class="btn-kid w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-100 border-2 border-sky-300 flex items-center justify-center text-2xl">${q.obj.emoji}</button>`;
+        }
+        for (let j = 0; j < q.b; j++) {
+          const idx = q.a + j;
+          groupB += `<button onclick="tapCountObject(${idx})" id="cnt-obj-${idx}" class="btn-kid w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-2xl">${q.obj.emoji}</button>`;
+        }
+        return `
+          <div class="flex flex-col items-center gap-3 w-full">
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+              <div class="flex flex-wrap justify-center gap-1.5 max-w-[230px] p-2.5 bg-sky-50/70 rounded-2xl border-2 border-sky-200">${groupA}</div>
+              <div class="font-display text-3xl font-bold text-slate-400">+</div>
+              <div class="flex flex-wrap justify-center gap-1.5 max-w-[230px] p-2.5 bg-amber-50/70 rounded-2xl border-2 border-amber-200">${groupB}</div>
+            </div>
+            <!-- Abstract Equation -->
+            <div class="font-display text-3xl sm:text-4xl font-bold text-slate-800 bg-white px-6 py-2 rounded-2xl border-2 border-slate-200 shadow-sm">
+              <span class="text-sky-600">${q.a}</span> + <span class="text-amber-600">${q.b}</span> = <span class="text-indigo-600">?</span>
+            </div>
+          </div>`;
+      }
+
+      // 4. CPA SUBTRACTION
+      if (q.moduleId === 'subtraction') {
+        let items = '';
+        for (let i = 0; i < q.total; i++) {
+          const isCrossed = i >= q.left;
+          items += isCrossed
+            ? `<div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-rose-50 border-2 border-rose-200 flex items-center justify-center text-2xl item-crossed">${q.obj.emoji}</div>`
+            : `<button onclick="tapCountObject(${i})" id="cnt-obj-${i}" class="btn-kid w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border-2 border-emerald-300 flex items-center justify-center text-2xl shadow-sm">${q.obj.emoji}</button>`;
+        }
+        return `
+          <div class="flex flex-col items-center gap-3 w-full">
+            <div class="flex flex-wrap justify-center gap-2 max-w-md p-3 bg-white rounded-2xl border-2 border-slate-200">
+              ${items}
+            </div>
+            <div class="font-display text-3xl sm:text-4xl font-bold text-slate-800 bg-white px-6 py-2 rounded-2xl border-2 border-slate-200 shadow-sm">
+              <span class="text-slate-700">${q.total}</span> − <span class="text-rose-500">${q.takeAway}</span> = <span class="text-emerald-600">?</span>
+            </div>
+          </div>`;
+      }
+
+      // 5. COMPARE & ORDER
+      if (q.moduleId === 'compare') {
+        const makeGroup = (count, emoji) => {
+          let s = '';
+          for (let i = 0; i < count; i++) s += `<span class="text-2xl sm:text-3xl">${emoji}</span>`;
+          return s;
+        };
+        return `
+          <div class="grid grid-cols-2 gap-3 sm:gap-6 w-full max-w-lg items-center">
+            <div class="flex flex-col items-center p-3 sm:p-4 rounded-2xl bg-sky-50 border-2 border-sky-200">
+              <div class="flex flex-wrap justify-center gap-1 min-h-[72px] items-center">${makeGroup(q.a, q.objA.emoji)}</div>
+              <div class="mt-2 font-display text-2xl font-bold text-sky-700">${q.subtype === 'symbol' ? q.a : 'Group A'}</div>
+            </div>
+            <div class="flex flex-col items-center p-3 sm:p-4 rounded-2xl bg-pink-50 border-2 border-pink-200">
+              <div class="flex flex-wrap justify-center gap-1 min-h-[72px] items-center">${makeGroup(q.b, q.objB.emoji)}</div>
+              <div class="mt-2 font-display text-2xl font-bold text-pink-700">${q.subtype === 'symbol' ? q.b : 'Group B'}</div>
+            </div>
+          </div>`;
+      }
+
+      // 6. BAR MODEL STORIES
+      if (q.moduleId === 'barmodel') {
+        const w1 = Math.max(25, Math.round((q.p1 / q.total) * 100));
+        const w2 = 100 - w1;
+        return `
+          <div class="w-full max-w-md flex flex-col items-center gap-2">
+            <!-- Top Total Bracket -->
+            <div class="w-full text-center">
+              <span class="inline-block font-display text-xl font-bold px-4 py-1 rounded-full ${q.subtype === 'total' ? 'bg-amber-100 text-amber-700 border-2 border-amber-300' : 'bg-slate-200 text-slate-700'}">
+                Total: ${q.subtype === 'total' ? '?' : q.total} ${q.obj.emoji}
+              </span>
+              <div class="w-full h-3 border-t-4 border-l-4 border-r-4 border-slate-400 rounded-t-xl mt-1"></div>
+            </div>
+            <!-- Proportional Horizontal Bars -->
+            <div class="w-full flex h-16 rounded-2xl overflow-hidden border-4 border-slate-700 shadow-md font-display font-bold text-white text-xl">
+              <div style="width:${w1}%" class="bg-sky-500 flex flex-col items-center justify-center border-r-2 border-slate-700 px-1">
+                <span>${q.p1}</span>
+                <span class="text-[11px] font-normal opacity-90">${q.pair.a}</span>
+              </div>
+              <div style="width:${w2}%" class="${q.subtype === 'part' ? 'bg-amber-400 text-amber-950' : 'bg-emerald-500'} flex flex-col items-center justify-center px-1">
+                <span>${q.subtype === 'part' ? '?' : q.p2}</span>
+                <span class="text-[11px] font-normal opacity-90">${q.pair.b}</span>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // 7. PATTERNS & SHAPES
+      if (q.moduleId === 'patterns') {
+        if (q.subtype === 'pattern') {
+          return `
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+              ${q.seq.map(item => `
+                <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-white border-2 border-slate-200 shadow-sm flex items-center justify-center text-3xl sm:text-4xl">
+                  ${item}
+                </div>
+              `).join('')}
+              <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-400 flex items-center justify-center font-display text-3xl font-bold text-amber-600 animate-glow">
+                ?
+              </div>
+            </div>`;
+        } else {
+          return `
+            <div class="flex flex-col items-center gap-2">
+              <div class="p-4 bg-white rounded-3xl border-2 border-slate-200 shadow-sm animate-bounce-slow">
+                ${q.target.svg(q.target.color, 110)}
+              </div>
+            </div>`;
+        }
+      }
+
+      return '';
+    }
+
+    /* =========================================================================
+       11. ANSWER AREA RENDERERS
+       ========================================================================= */
+    function buildAnswerAreaHTML(q) {
+      // Interactive Ten-Frame Build Check Button
+      if (q.moduleId === 'tenframe' && q.subtype === 'build') {
+        return `
+          <div class="flex justify-center">
+            <button onclick="checkBuildAnswer()"
+              class="btn-kid w-full sm:w-72 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-display font-bold text-xl shadow-md">
+              Check Answer ✅<br><span class="text-xs font-normal">Periksa Jawaban</span>
+            </button>
+          </div>`;
+      }
+
+      // Compare: More / Less buttons
+      if (q.moduleId === 'compare' && q.subtype === 'moreless') {
+        return `
+          <div class="grid grid-cols-2 gap-3 max-w-lg mx-auto">
+            <button onclick="submitAnswer('A', this)" class="btn-kid py-4 px-3 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 font-display font-bold text-lg text-sky-900 shadow-sm">
+              ${q.objA.emoji} Group A<br><span class="text-xs font-normal text-sky-700">Kelompok Kiri</span>
+            </button>
+            <button onclick="submitAnswer('B', this)" class="btn-kid py-4 px-3 rounded-2xl bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 font-display font-bold text-lg text-pink-900 shadow-sm">
+              ${q.objB.emoji} Group B<br><span class="text-xs font-normal text-pink-700">Kelompok Kanan</span>
+            </button>
+          </div>`;
+      }
+
+      // Compare: Symbols > < =
+      if (q.moduleId === 'compare' && q.subtype === 'symbol') {
+        const syms = [
+          { v: '>', en: 'Greater than', id: 'Lebih besar' },
+          { v: '=', en: 'Equal to',     id: 'Sama dengan' },
+          { v: '<', en: 'Less than',    id: 'Lebih kecil' }
+        ];
+        return `
+          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+            ${syms.map(s => `
+              <button onclick="submitAnswer('${s.v}', this)" class="btn-kid py-3.5 px-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 shadow-sm">
+                <div class="font-display text-3xl font-bold text-indigo-700">${s.v}</div>
+                <div class="text-[11px] font-bold text-slate-600">${s.en}</div>
+                <div class="text-[10px] text-slate-400">${s.id}</div>
+              </button>
+            `).join('')}
+          </div>`;
+      }
+
+      // Patterns: Emoji choices
+      if (q.moduleId === 'patterns' && q.subtype === 'pattern') {
+        return `
+          <div class="grid grid-cols-4 gap-3 max-w-md mx-auto">
+            ${q.choices.map(c => `
+              <button onclick="submitAnswer('${c}', this)" class="btn-kid py-4 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 text-4xl shadow-sm">
+                ${c}
+              </button>
+            `).join('')}
+          </div>`;
+      }
+
+      // Shapes: Name choices
+      if (q.moduleId === 'patterns' && q.subtype === 'shapeName') {
+        return `
+          <div class="grid grid-cols-2 gap-3 max-w-lg mx-auto">
+            ${q.choices.map(sh => `
+              <button onclick="submitAnswer('${sh.id}', this)" class="btn-kid py-3.5 px-3 rounded-2xl bg-white hover:bg-fuchsia-50 border-2 border-fuchsia-200 shadow-sm">
+                <div class="font-display text-lg font-bold text-slate-800">${sh.en}</div>
+                <div class="text-xs font-medium text-slate-500">${sh.idName}</div>
+              </button>
+            `).join('')}
+          </div>`;
+      }
+
+      // Default: 4 Numeric Choices with Bilingual Number Words
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${q.choices.map(val => `
+            <button onclick="submitAnswer(${val}, this)"
+              class="btn-kid py-3.5 px-2 rounded-2xl bg-white hover:bg-sky-50 border-2 border-sky-200 shadow-sm flex flex-col items-center justify-center">
+              <span class="font-display text-3xl font-bold text-indigo-700">${val}</span>
+              <span class="text-xs font-bold text-slate-600 mt-0.5">${NUM_WORDS[val]?.en || ''}</span>
+              <span class="text-[11px] text-slate-400">${NUM_WORDS[val]?.id || ''}</span>
+            </button>
+          `).join('')}
+        </div>`;
+    }
+
+    /* =========================================================================
+       12. INTERACTIVE OBJECT COUNTING & ANSWER VALIDATION
+       ========================================================================= */
+    function tapCountObject(idx) {
+      playTapSfx();
+      const el = document.getElementById(`cnt-obj-${idx}`);
+      if (countedIndices.has(idx)) {
+        countedIndices.delete(idx);
+        if (el) el.classList.remove('item-counted');
+      } else {
+        countedIndices.add(idx);
+        if (el) el.classList.add('item-counted');
+        speakNumber(countedIndices.size);
+      }
+    }
+
+    function toggleBuildCell(idx) {
+      if (questionLocked || !currentQuestion || currentQuestion.subtype !== 'build') return;
+      playTapSfx();
+      if (currentQuestion.builtSet.has(idx)) {
+        currentQuestion.builtSet.delete(idx);
+      } else {
+        currentQuestion.builtSet.add(idx);
+        speakNumber(currentQuestion.builtSet.size);
+      }
+      const stage = document.getElementById('cpa-stage');
+      if (stage) stage.innerHTML = buildVisualStageHTML(currentQuestion);
+    }
+
+    function checkBuildAnswer() {
+      if (questionLocked || !currentQuestion) return;
+      const isCorrect = currentQuestion.builtSet.size === currentQuestion.target;
+      handleResult(isCorrect, null);
+    }
+
+    function submitAnswer(val, btnEl) {
+      if (questionLocked || !currentQuestion) return;
+      const isCorrect = String(val) === String(currentQuestion.answer);
+      handleResult(isCorrect, btnEl);
+    }
+
+    function handleResult(isCorrect, btnEl) {
+      const q = currentQuestion;
+      const fb = document.getElementById('feedback-box');
+
+      // Record stats
+      const statMod = q.moduleId;
+      if (appState.stats[statMod]) {
+        appState.stats[statMod].attempts++;
+        if (isCorrect) appState.stats[statMod].correct++;
+      }
+      appState.totalAnswered++;
+
+      if (isCorrect) {
+        questionLocked = true;
+        playCorrectSfx();
+        launchConfetti(28);
+        appState.stars += 1;
+        appState.streak += 1;
+
+        if (testSession) {
+          testSession.score++;
+          testSession.breakdown[statMod] = (testSession.breakdown[statMod] || { ok: 0, total: 0 });
+          testSession.breakdown[statMod].ok++;
+          testSession.breakdown[statMod].total++;
+        }
+
+        if (btnEl) {
+          btnEl.classList.remove('bg-white', 'border-sky-200');
+          btnEl.classList.add('bg-emerald-100', 'border-emerald-500', 'ring-4', 'ring-emerald-200');
+        }
+
+        const praise = pick(PRAISE_POOL);
+        if (fb) {
+          fb.className = 'rounded-2xl px-4 py-3 text-center font-display font-bold text-lg bg-emerald-100 text-emerald-800 border-2 border-emerald-300 animate-pop';
+          fb.innerHTML = `🌟 ${praise.en} <span class="font-normal text-sm block text-emerald-700">${praise.id}</span>`;
+        }
+        speakBilingual(praise.en, praise.id);
+        saveState();
+
+        // Advance to next question smoothly
+        setTimeout(() => {
+          if (testSession) {
+            testSession.index++;
+          }
+          loadNextQuestion();
+        }, 1450);
+
+      } else {
+        playWrongSfx();
+        appState.streak = 0;
+        saveState();
+
+        if (btnEl) {
+          btnEl.classList.add('animate-shake', 'bg-rose-50', 'border-rose-300');
+          setTimeout(() => btnEl.classList.remove('animate-shake'), 450);
+        }
+
+        const retry = pick(RETRY_POOL);
+        if (fb) {
+          fb.className = 'rounded-2xl px-4 py-3 text-center font-display font-bold text-base bg-rose-50 text-rose-700 border-2 border-rose-200 animate-pop';
+          fb.innerHTML = `💪 ${retry.en} <span class="font-normal text-sm block text-rose-600">${retry.id}</span>`;
+        }
+        speakBilingual(retry.en, retry.id);
+
+        // In Mini-Test, move on after a wrong answer so it's a true assessment
+        if (testSession) {
+          questionLocked = true;
+          testSession.breakdown[statMod] = (testSession.breakdown[statMod] || { ok: 0, total: 0 });
+          testSession.breakdown[statMod].total++;
+          setTimeout(() => {
+            testSession.index++;
+            loadNextQuestion();
+          }, 1500);
+        }
+      }
+    }
+
+    /* =========================================================================
+       13. MINI-TEST CELEBRATION TROPHY SUMMARY
+       ========================================================================= */
+    function renderTestSummary() {
+      playFanfareSfx();
+      launchConfetti(60);
+      const main = document.getElementById('main-view');
+      const score = testSession ? testSession.score : 0;
+      const total = testSession ? testSession.queue.length : 10;
+      const pct = Math.round((score / total) * 100);
+
+      let breakdownHTML = '';
+      if (testSession) {
+        Object.keys(testSession.breakdown).forEach(modId => {
+          const m = MODULES.find(x => x.id === modId);
+          const b = testSession.breakdown[modId];
+          breakdownHTML += `
+            <div class="flex items-center justify-between bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200">
+              <div class="flex items-center gap-2 font-semibold text-sm text-slate-700">
+                <span>${m.icon}</span>
+                <span>${m.en}</span>
+              </div>
+              <span class="font-display font-bold ${b.ok === b.total ? 'text-emerald-600' : 'text-amber-600'}">
+                ${b.ok} / ${b.total}
+              </span>
+            </div>`;
+        });
+      }
+
+      speakBilingual(
+        `Fantastic! You finished the test with ${score} out of ${total} stars!`,
+        `Luar biasa! Kamu menyelesaikan tes dengan ${score} dari ${total} bintang!`
+      );
+
+      main.innerHTML = `
+        <section class="bg-white rounded-3xl shadow-xl border-2 border-amber-200 p-6 sm:p-8 text-center max-w-xl mx-auto w-full animate-pop">
+          <div class="text-6xl sm:text-7xl mb-3 animate-bounce-slow">🏆</div>
+          <h2 class="font-display text-3xl font-bold text-indigo-700">Test Complete!</h2>
+          <p class="text-slate-500 font-medium mb-4">Simulasi Tes Selesai!</p>
+
+          <div class="inline-block bg-amber-50 border-2 border-amber-300 rounded-3xl px-8 py-4 mb-6">
+            <div class="font-display text-5xl font-bold text-amber-600">${score} / ${total}</div>
+            <div class="text-sm font-bold text-amber-800 mt-1">${pct}% Readiness Score</div>
+          </div>
+
+          <div class="text-left space-y-2 mb-6">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Skill Breakdown / Rincian Kemampuan</div>
+            ${breakdownHTML}
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button onclick="startModule('minitest')" class="btn-kid flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 text-white font-display font-bold text-lg shadow-md">
+              Try Again / Ulangi 🔄
+            </button>
+            <button onclick="goHome()" class="btn-kid flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-lg">
+              Home / Beranda 🏠
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       14. PARENT DASHBOARD / DASBOR ORANG TUA
+       ========================================================================= */
+    function renderDashboard() {
+      const main = document.getElementById('main-view');
+
+      // Find recommended module (lowest accuracy or least practiced)
+      let recMod = MODULES[0];
+      let lowestScore = 999;
+      MODULES.filter(m => m.id !== 'minitest').forEach(m => {
+        const st = appState.stats[m.id] || { attempts: 0, correct: 0 };
+        const score = st.attempts === 0 ? -1 : (st.correct / st.attempts) * 100;
+        if (score < lowestScore) {
+          lowestScore = score;
+          recMod = m;
+        }
+      });
+
+      const rowsHTML = MODULES.filter(m => m.id !== 'minitest').map(m => {
+        const st = appState.stats[m.id] || { attempts: 0, correct: 0 };
+        const acc = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : 0;
+        const barColor = acc >= 80 ? 'bg-emerald-500' : (acc >= 50 ? 'bg-amber-400' : 'bg-rose-400');
+        return `
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="flex items-center gap-2 font-bold text-sm text-slate-700">
+                <span>${m.icon}</span>
+                <span>${m.en} <span class="text-slate-400 font-normal">/ ${m.idName}</span></span>
+              </div>
+              <span class="text-xs font-bold text-slate-600">${st.correct}/${st.attempts} (${acc}%)</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width:${acc}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      main.innerHTML = `
+        <section class="bg-white rounded-3xl shadow-lg border-2 border-violet-100 p-5 sm:p-6 animate-pop">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-violet-800">Parent Dashboard</h2>
+              <p class="text-sm text-slate-500">Dasbor Orang Tua & Laporan Perkembangan</p>
+            </div>
+            <button onclick="goHome()" class="btn-kid bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-2xl font-bold text-sm text-slate-700">
+              ⬅️ Back / Kembali
+            </button>
+          </div>
+
+          <!-- Summary Stats -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-center">
+              <div class="text-2xl">⭐</div>
+              <div class="font-display text-2xl font-bold text-amber-700">${appState.stars}</div>
+              <div class="text-xs font-semibold text-amber-800">Total Stars / Bintang</div>
+            </div>
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-center">
+              <div class="text-2xl">📝</div>
+              <div class="font-display text-2xl font-bold text-sky-700">${appState.totalAnswered}</div>
+              <div class="text-xs font-semibold text-sky-800">Questions / Soal</div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center flex flex-col justify-center">
+              <div class="text-xs font-bold uppercase text-emerald-700">Recommended / Rekomendasi</div>
+              <button onclick="startModule('${recMod.id}')" class="mt-1 font-display font-bold text-base text-emerald-900 underline">
+                ${recMod.icon} ${recMod.en}
+              </button>
+            </div>
+          </div>
+
+          <!-- Settings Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 bg-violet-50/70 p-4 rounded-2xl border border-violet-200">
+            <div>
+              <div class="text-xs font-bold uppercase text-violet-700 mb-2">Speech Speed / Kecepatan Suara</div>
+              <div class="flex gap-2">
+                <button onclick="setSpeechRate(0.75)" class="btn-kid flex-1 py-2 rounded-xl text-xs font-bold ${appState.speechRate <= 0.8 ? 'bg-violet-600 text-white' : 'bg-white text-violet-700 border border-violet-200'}">
+                  🐢 Slow / Pelan
+                </button>
+                <button onclick="setSpeechRate(0.95)" class="btn-kid flex-1 py-2 rounded-xl text-xs font-bold ${appState.speechRate > 0.8 ? 'bg-violet-600 text-white' : 'bg-white text-violet-700 border border-violet-200'}">
+                  🐇 Normal
+                </button>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-bold uppercase text-violet-700 mb-2">Mini-Test Timer / Timer Tes</div>
+              <button onclick="toggleTimer()" class="btn-kid w-full py-2 rounded-xl text-xs font-bold ${appState.timerEnabled ? 'bg-emerald-500 text-white' : 'bg-white text-slate-600 border border-slate-200'}">
+                ${appState.timerEnabled ? '⏱️ Timer ON (5 Min) / Aktif' : '⏱️ Timer OFF (Relaxed) / Mati'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Skill Progress Bars -->
+          <div class="space-y-2.5 mb-6">
+            <h3 class="font-display font-bold text-lg text-slate-700">Accuracy by Module / Akurasi per Modul</h3>
+            ${rowsHTML}
+          </div>
+
+          <!-- Reset Progress -->
+          <div class="flex justify-end">
+            <button onclick="openModal()" class="btn-kid px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold">
+              🗑️ Reset Progress / Hapus Data
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function setSpeechRate(rate) {
+      playTapSfx();
+      appState.speechRate = rate;
+      saveState();
+      renderDashboard();
+      speakBilingual("Hello! Let's learn math!", "Halo! Ayo belajar matematika!");
+    }
+
+    function toggleTimer() {
+      playTapSfx();
+      appState.timerEnabled = !appState.timerEnabled;
+      saveState();
+      renderDashboard();
+    }
+
+    function openModal() {
+      const m = document.getElementById('custom-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('custom-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmResetProgress() {
+      appState = getDefaultState();
+      saveState();
+      closeModal();
+      renderDashboard();
+    }
+
+    /* =========================================================================
+       15. BOOTSTRAP APP
+       ========================================================================= */
+    window.onload = function () {
+      updateHeaderUI();
+      renderHome();
+    };
+  </script>
+</body>
+</html>
